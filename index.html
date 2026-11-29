@@ -1009,7 +1009,7 @@ function nextReadingQuestion(){readingQuestionIndex=(readingQuestionIndex+1)%rea
 function renderReadingVocab(){const vocabRoot=$('readingVocab');vocabRoot.replaceChildren();readingStories[readingStory].words.forEach(([es,en])=>{const div=document.createElement('div');const b=document.createElement('b');b.lang='es-MX';b.textContent=es;const meaning=document.createElement('span');meaning.textContent=en;div.append(b,meaning);vocabRoot.append(div)})}
 loadReading();renderReadingVocab();renderReading();
 
-const sel=$('category');[0,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,...Array.from({length:18},(_,i)=>28+i),everydayExpressionsIndex,1,2,3,4,5,6,7,8].forEach(i=>{const g=groups[i];const o=document.createElement('option');o.value=i;o.textContent=g.name;sel.append(o)});renderLearn();renderSentence();renderHeader();
+const sel=$('category');[0,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,...Array.from({length:18},(_,i)=>28+i),everydayExpressionsIndex,1,2,3,4,5,6,7,8,...Array.from({length:groups.length-guideLessonStart},(_,i)=>guideLessonStart+i)].forEach(i=>{const g=groups[i];const o=document.createElement('option');o.value=i;o.textContent=g.name;sel.append(o)});renderLearn();renderSentence();renderHeader();
 </script><script>
 // Guided learning layer. All original lesson indices, vocabulary keys, reading keys,
 // and graduation data remain unchanged for backward-compatible local progress.
