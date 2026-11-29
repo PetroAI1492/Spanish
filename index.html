@@ -621,6 +621,24 @@ const guideLessonStart=groups.length;
 groups.push({name:'Guide practice — Practical replies',words:[['todo','all','TOH-doh'],['nada','nothing','NAH-dah'],['mal','badly / unwell','mahl'],['genial','great / cool','heh-NYAL'],['hecho','done / made','EH-choh']]});
 groups.push({name:'Guide practice — Time and plans',words:[['para','for / in order to; stop (command)','PAH-rah'],['espera','wait (informal command)','ehs-PEH-rah'],['creo','I think / believe','KREH-oh'],['tal vez','maybe','tahl BEHS'],['año','year','AH-nyoh']]});
 groups.push({name:'Guide practice — Everyday conversation',words:[['hora','hour / time on the clock','OH-rah'],['edad','age','eh-DAHD'],['pronto','soon','PROHN-toh'],['mes','month','mehs'],['tiempo','time / weather','TYEHM-poh']]});
+// Estoy practice: appended to preserve every existing group index and saved progress.
+const estoyGroupIndex=groups.length;
+groups.push({name:'Estoy — I am (feelings and situations)',words:[
+ ['estoy triste','I am sad','ehs-TOY TREES-teh'],
+ ['estoy aquí','I am here','ehs-TOY ah-KEE'],
+ ['estoy ocupado','I am busy','ehs-TOY oh-koo-PAH-doh'],
+ ['estoy libre','I am free / available','ehs-TOY LEE-breh'],
+ ['estoy listo','I am ready','ehs-TOY LEES-toh'],
+ ['estoy enfermo','I am sick','ehs-TOY ehn-FEHR-moh'],
+ ['estoy tranquilo','I am calm','ehs-TOY trahn-KEE-loh'],
+ ['estoy solo','I am alone','ehs-TOY SOH-loh'],
+ ['estoy fuerte','I am strong (feeling strong)','ehs-TOY FWEHR-teh'],
+ ['estoy bien','I am fine','ehs-TOY byen'],
+ ['estoy cansado','I am tired','ehs-TOY kahn-SAH-doh'],
+ ['estoy feliz','I am happy','ehs-TOY feh-LEES'],
+ ['estoy en casa','I am at home','ehs-TOY ehn KAH-sah'],
+ ['estoy aprendiendo español','I am learning Spanish','ehs-TOY ah-prehn-DYEHN-doh ehs-pah-NYOL']
+]});
 const allWords=groups.flatMap((g,gi)=>g.words.map((w,wi)=>({w,gi,wi,key:gi+'-'+wi})));
 const storageKey='spanishA1travel_v1';let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch{}let learned=new Set(saved.learned||[]);let gi=Number.isInteger(saved.gi)?Math.max(0,Math.min(groups.length-1,saved.gi)):0,wi=0,tab='home',showMeaning=false,quizOrder=[],quizIndex=0,answered=false,correct=0,sentenceIndex=0;
 const sentences=[['Yo quiero agua.','I want water.'],['Tengo café.','I have coffee.'],['Quiero agua o café.','I want water or coffee.'],['Yo tengo agua.','I have water.'],['Quiero café, pero no tengo.','I want coffee, but I do not have any.'],['Necesito agua.','I need water.'],['Quiero pan y leche.','I want bread and milk.'],['Tengo café y pan.','I have coffee and bread.'],['¿Dónde está el baño?','Where is the bathroom?'],['Estoy cansado.','I am tired.'],['Tengo hambre.','I am hungry.'],['¿Cómo está?','How are you? (formal)'],['Muchas gracias.','Thank you very much.'],['Quiero ir.','I want to go.']];
@@ -843,6 +861,23 @@ groups.forEach((group,index)=>{
   for(const word of group.words){const ex=guideExamples[word[0].toLowerCase()];if(ex&&!extras.some(x=>x[0]===ex[0]))extras.push(ex);}
   if(extras.length){const prior=lessonSentences[index]||[];const seen=new Set(prior.map(x=>x[0]));const additions=extras.filter(x=>!seen.has(x[0]));lessonSentences[index]=prior.concat(additions.slice(0,5));}
 });
+// Short contextual examples, in the same order as the Estoy vocabulary.
+lessonSentences[estoyGroupIndex]=[
+ ['Hoy estoy triste.','Today I am sad.'],
+ ['Hola, estoy aquí.','Hello, I am here.'],
+ ['Ahora estoy ocupado.','Now I am busy.'],
+ ['Hoy estoy libre.','Today I am free.'],
+ ['Estoy listo. Vamos.','I am ready. Let’s go.'],
+ ['Estoy enfermo hoy.','I am sick today.'],
+ ['Estoy tranquilo en casa.','I am calm at home.'],
+ ['Estoy solo en casa.','I am alone at home.'],
+ ['Hoy estoy fuerte.','Today I feel strong.'],
+ ['Gracias, estoy bien.','Thank you, I am fine.'],
+ ['Estoy muy cansado.','I am very tired.'],
+ ['Hoy estoy feliz.','Today I am happy.'],
+ ['Estoy en casa ahora.','I am at home now.'],
+ ['Estoy aprendiendo español.','I am learning Spanish.']
+];
 function activeSentences(){return lessonSentences[gi]||sentences}
 const $=id=>document.getElementById(id);function persist(){try{localStorage.setItem(storageKey,JSON.stringify({learned:[...learned],gi,a2Unlocked,a2Learned:[...a2Learned],a2Lesson}))}catch{}}function current(){return groups[gi].words}function key(){return gi+'-'+wi}function switchTab(t){tab=t;['home','tutor','learn','quiz','sentences','reading','checkpoint','progress','exam','a2'].forEach(x=>{$(x).classList.toggle('hidden',x!==t);$('tab'+x[0].toUpperCase()+x.slice(1)).classList.toggle('active',x===t)});if(t==='home')renderLearningPath();if(t==='tutor')renderTutor();if(t==='quiz'&&!quizOrder.length)restartQuiz();if(t==='progress')renderProgress();if(t==='reading')renderReading();if(t==='exam')renderExamLanding();if(t==='a2')renderA2Gate();renderHeader()}
 function renderHeader(){const words=current(),count=words.filter((_,i)=>learned.has(gi+'-'+i)).length;$('category').value=gi;$('groupCount').textContent=words.length+' words';$('progressText').textContent=groups[gi].name;$('knownText').textContent=count+'/'+words.length+' learned';$('progressBar').style.width=(count/words.length*100)+'%'}
