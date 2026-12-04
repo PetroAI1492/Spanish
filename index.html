@@ -25,7 +25,7 @@ body.large-text .student-nav button{font-size:1.05rem}body.large-text .choices b
 <div class="tutor-card"><div class="eyebrow">YOUR TURN · OPTIONAL PRACTICE</div><p class="small" id="dialogueCue"></p><div class="actions"><button onclick="dialogueHearCue()">🔊 Hear the other speaker</button><button onclick="dialogueReveal()" id="dialogueRevealButton">Reveal my reply</button><button onclick="dialogueHearReply()">🔊 Hear my reply</button><button onclick="dialogueNext()" class="primary">Next exchange →</button></div><p id="dialogueAnswer" class="tutor-es hidden" lang="es-MX"></p><p id="dialogueAnswerEnglish" class="small hidden"></p><p class="small">Say your reply aloud before revealing it. No microphone, scoring, or time limit.</p></div>
 </section><section id="talk" class="panel hidden"><h2>💬 Everyday A1 conversations</h2><p class="small">One short exchange at a time. Listen, speak aloud, then reveal the meaning.</p><div class="controls"><label for="talkTopic">Situation:</label><select id="talkTopic" onchange="talkChange()"><option value="0">At a café</option><option value="1">Meeting someone</option><option value="2">Finding the bathroom</option><option value="3">How are you feeling?</option></select></div><div class="tutor-card"><div class="eyebrow" id="talkStep"></div><div class="tutor-es" id="talkSpanish" lang="es-MX"></div><div id="talkEnglish" class="tutor-en hidden"></div></div><div class="notice"><b>Choose a reply (optional):</b><p id="talkChoicePrompt"></p><div id="talkChoices" class="actions"></div><p id="talkChoiceFeedback" aria-live="polite"></p></div><div class="actions"><button onclick="talkListen()">🔊 Listen slowly</button><button onclick="talkReveal()">Show English</button><button onclick="talkRepeat()">Practice again</button><button class="primary" onclick="talkNext()">Next line →</button></div></section><section id="phrasePractice" class="panel hidden" aria-label="Optional A1 conversation phrases">
 <h2>💬 Useful everyday phrases</h2><p class="small">Optional A1 conversation practice. Small groups of phrases, with slow listening and unlimited repetition. No test and no pressure.</p>
-<div class="controls"><label for="phraseGroup"><b>Practice group:</b></label><select id="phraseGroup" onchange="phraseChooseGroup()"><option value="0">Group 1 — Responding to someone</option><option value="1">Group 2 — Everyday conversation</option><option value="2">Group 3 — Going places (1)</option><option value="3">Group 4 — Going places (2)</option><option value="4">Group 5 — Describing feelings and weather</option><option value="5">Group 6 — Describing things and speed</option><option value="6">Group 7 — Greetings and replies</option><option value="7">Group 8 — Everyday requests</option><option value="8">Group 9 — Time and reactions</option><option value="9">Group 10 — Feelings and goodbyes</option><option value="10">Group 11 — Agreeing and deciding</option><option value="11">Group 12 — Feelings and responses</option><option value="12">Group 13 — Everyday expressions</option></select></div>
+<div class="controls"><label for="phraseGroup"><b>Practice group:</b></label><select id="phraseGroup" onchange="phraseChooseGroup()"><option value="0">Group 1 — Responding to someone</option><option value="1">Group 2 — Everyday conversation</option><option value="2">Group 3 — Going places (1)</option><option value="3">Group 4 — Going places (2)</option><option value="4">Group 5 — Describing feelings and weather</option><option value="5">Group 6 — Describing things and speed</option><option value="6">Group 7 — Greetings and replies</option><option value="7">Group 8 — Everyday requests</option><option value="8">Group 9 — Time and reactions</option><option value="9">Group 10 — Feelings and goodbyes</option><option value="10">Group 11 — Agreeing and deciding</option><option value="11">Group 12 — Feelings and responses</option><option value="12">Group 13 — Everyday expressions</option><option value="13">Group 14 — Amounts and limits</option><option value="14">Group 15 — Simple instructions</option><option value="15">Group 16 — Encouragement and good wishes</option></select></div>
 <div class="stats"><span id="phraseCount">Phrase 1 of 3</span><span class="pill">A1 · Optional</span></div><div class="bar"><div id="phraseBar" style="width:0%"></div></div>
 <div class="tutor-card"><div class="eyebrow">LISTEN · REPEAT · UNDERSTAND</div><div id="phraseSpanish" class="tutor-es" lang="es-MX"></div><div id="phrasePron" class="tutor-pron"></div><div id="phraseEnglish" class="tutor-en hidden"></div><p id="phraseNote" class="small hidden"></p></div>
 <div class="actions"><button onclick="phraseListen()">🔊 Listen slowly</button><button onclick="phraseReveal()" id="phraseRevealBtn">Show English</button><button onclick="phraseListen()">↻ Hear it again</button></div>
@@ -1334,6 +1334,26 @@ const phraseGroups=[
   {es:'Lo prometo.',en:'I promise.',pron:'loh proh-MEH-toh',note:'A complete expression; no grammar explanation needed yet.'},
   {es:'Cuídate.',en:'Take care.',pron:'KWEE-dah-teh',note:'Also available in the goodbyes group for extra repetition.'},
   {es:'Estoy cansado.',en:'I’m tired.',pron:'ehs-TOY kahn-SAH-doh',note:'A female speaker normally says “Estoy cansada.”'}
+ ]
+ ,[
+  {es:'Más.',en:'More.',pron:'mahs',note:'For “more water,” say “Más agua, por favor.”'},
+  {es:'Menos.',en:'Less.',pron:'MEH-nohs',note:'Use menos for a smaller amount.'},
+  {es:'Suficiente.',en:'Enough.',pron:'soo-fee-SYEHN-teh',note:'“Es suficiente” means “It is enough.”'},
+  {es:'Demasiado.',en:'Too much.',pron:'deh-mah-SYAH-doh',note:'For “too much water,” say “Demasiada agua.” The ending changes with the noun.'},
+  {es:'Solo.',en:'Only.',pron:'SOH-loh',note:'“Solo uno” means “Only one.”'}
+ ],
+ [
+  {es:'Siéntate.',en:'Sit down.',pron:'SYEHN-tah-teh',note:'Informal instruction to one person.'},
+  {es:'Tranquilo. / Tranquila.',en:'Calm down.',pron:'trahn-KEE-loh / trahn-KEE-lah',note:'Choose tranquilo or tranquila depending on the person addressed.'},
+  {es:'Levántate.',en:'Stand up.',pron:'leh-VAHN-tah-teh',note:'Informal instruction to one person.'},
+  {es:'¡Date prisa!',en:'Hurry up!',pron:'DAH-teh PREE-sah',note:'Informal expression for one person.'},
+  {es:'¡Despiértate!',en:'Wake up!',pron:'dehs-PYEHR-tah-teh',note:'Informal instruction to one person.'}
+ ],
+ [
+  {es:'No te preocupes.',en:"Don't worry.",pron:'noh teh preh-oh-KOO-pehs',note:'Informal reassurance to one person.'},
+  {es:'Gracias por todo.',en:'Thanks for everything.',pron:'GRAH-syahs por TOH-doh',note:'A warm way to thank someone.'},
+  {es:'¡Buena suerte!',en:'Good luck!',pron:'BWEH-nah SWEHR-teh',note:'A friendly wish before an event.'},
+  {es:'Que tengas un buen día.',en:'Have a good day.',pron:'keh TEHN-gahs oon bwehn DEE-ah',note:'Informal farewell; also appears in an earlier group for repetition.'}
  ]
 ];
 let phraseIndex=0,phraseShown=false;
