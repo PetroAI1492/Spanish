@@ -1894,4 +1894,56 @@ const oldOpen=studentOpen;studentOpen=function(...args){piecesHide();return oldO
 const oldSearch=openA1Search;openA1Search=function(...args){piecesHide();return oldSearch.apply(this,args)};
 const oldProd=window.openProductionA1;if(typeof oldProd==='function')window.openProductionA1=function(...args){piecesHide();return oldProd.apply(this,args)};
 })();
-</script></body></html>
+</script>
+<style id="essentials-v3-style">
+#essentialsA1[hidden]{display:none!important}#essentialsA1 .ess-art{font-size:4rem;text-align:center;padding:12px}#essentialsA1 .ess-es{font-size:1.8rem;font-weight:750;text-align:center}#essentialsA1 .ess-card{background:#f4f9fd;border:1px solid #d7e6ef;border-radius:15px;padding:18px;margin:14px 0}#essentialsA1 .ess-actions{display:flex;gap:8px;flex-wrap:wrap}#essentialsA1 .ess-actions button{min-height:45px}#essentialsA1 .ess-muted{color:#536b7d}#essentialsA1 .ess-hidden{visibility:hidden}
+</style>
+<section id="essentialsA1" class="panel hidden" hidden aria-label="Everyday Essentials A1 lesson">
+<div class="student-kicker">LEARN · A1 · EVERYDAY ESSENTIALS</div><h2>🌞 Everyday Essentials</h2><p>Eleven useful words and expressions. Look at the picture, listen, say the sentence, and recall it before revealing the answer. No timer.</p>
+<div class="controls"><label for="essGroup">Study group:</label><select id="essGroup" onchange="essChangeGroup()"><option value="0">Time and frequency (5)</option><option value="1">Places and people (4)</option><option value="2">Useful requests (2)</option><option value="3">All 11 expressions</option></select></div>
+<p class="pill" id="essCount"></p><div class="ess-card"><div id="essPicture" class="ess-art" role="img"></div><div id="essSpanish" class="ess-es" lang="es-MX"></div><p id="essEnglish" class="ess-muted" style="text-align:center" hidden></p><div class="ess-actions"><button onclick="essHearWord()">🔊 Hear expression</button><button onclick="essRevealWord()">Show English</button></div></div>
+<div class="ess-card"><h3>Use it in a sentence</h3><p id="essCue" class="ess-muted"></p><p>Try saying the Spanish sentence aloud before revealing it.</p><p id="essSentence" class="ess-es" lang="es-MX" hidden></p><p id="essSentenceEnglish" class="ess-muted" hidden></p><div class="ess-actions"><button onclick="essRevealSentence()">Reveal sentence</button><button onclick="essHearSentence()">🔊 Hear sentence slowly</button></div></div>
+<div class="ess-card"><h3>Remember it later</h3><p>Did you recall the Spanish expression before looking at the answer?</p><div class="ess-actions"><button onclick="essRate(false)">Not yet · review soon</button><button onclick="essRate(true)">Yes · schedule later</button><button onclick="essReviewDue()">Review due expressions</button></div><p id="essFeedback" role="status" class="ess-muted"></p></div>
+<div class="ess-actions"><button onclick="essPrevious()">← Previous</button><button class="primary" onclick="essNext()">Next →</button><button onclick="essClose()">← Back</button></div>
+<p class="foot">Allí and allá can both mean “there”; allá often suggests greater distance or a less precise location. Porfa is informal. Mañana can also mean “morning” with an article (la mañana). Speaking is self-assessed, not automatically graded.</p>
+</section>
+<script id="essentials-v3-js">
+(function(){'use strict';
+const data=[
+['Hoy','Today','☀️','Hoy estoy aquí.','I am here today.','Say: I am here today.'],
+['Mañana','Tomorrow','🌅','Hasta mañana.','See you tomorrow.','Say: See you tomorrow.'],
+['Ayer','Yesterday','📅','Ayer estuve en casa.','Yesterday I was at home.','Say: Yesterday I was at home.'],
+['Nunca','Never','🚫','Nunca es tarde.','It is never too late.','Say: It is never too late.'],
+['Siempre','Always','🔁','Siempre tomo agua.','I always drink water.','Say: I always drink water.'],
+['Allí','There','📍','El libro está allí.','The book is there.','Say: The book is there.'],
+['Allá','Over there','🏞️','Mi casa está allá.','My house is over there.','Say: My house is over there.'],
+['Conmigo','With me','👫','Ven conmigo.','Come with me.','Say: Come with me.'],
+['Sin mí','Without me','🚶','Puedes ir sin mí.','You can go without me.','Say: You can go without me.'],
+['Otra vez','Again','🔄','Otra vez, por favor.','Again, please.','Say: Again, please.'],
+['Por favor','Please','🙏','Agua, por favor.','Water, please.','Say: Water, please.']];
+const $=id=>document.getElementById(id),storage='spanishA1_essentials_v3';let saved={};try{saved=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch(e){}let group=0,pos=0,queue=null,returnTo='learn';
+function indexes(){return group===0?[0,1,2,3,4]:group===1?[5,6,7,8]:group===2?[9,10]:data.map((_,i)=>i)}
+function current(){return (queue||indexes())[pos]}
+function render(){const i=current(),x=data[i];if(!x)return; $('essCount').textContent='Expression '+(pos+1)+' of '+(queue||indexes()).length; $('essPicture').textContent=x[2];$('essSpanish').textContent=x[0];$('essEnglish').textContent=x[1];$('essEnglish').hidden=true;$('essSentence').textContent=x[3];$('essSentenceEnglish').textContent=x[4];$('essSentence').hidden=true;$('essSentenceEnglish').hidden=true;$('essCue').textContent=x[5];$('essFeedback').textContent='';}
+function hear(s){if(typeof speechSynthesis==='undefined')return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='es-MX';u.rate=.8;speechSynthesis.speak(u)}
+window.essOpen=function(context='learn'){returnTo=context;document.querySelectorAll('main > section.panel').forEach(e=>{if(e.id!=='essentialsA1'){e.classList.add('hidden');e.classList.remove('student-visible')}});document.querySelectorAll('.v2-hub').forEach(e=>e.classList.remove('v2-visible'));$('a1SearchPanel').hidden=true;if(typeof piecesHide==='function')piecesHide();$('essentialsA1').hidden=false;$('essentialsA1').classList.remove('hidden');queue=null;pos=0;render();window.scrollTo(0,0)};
+window.essHide=function(){$('essentialsA1').hidden=true;$('essentialsA1').classList.add('hidden')};
+window.essClose=function(){essHide();if(returnTo==='mastery'&&typeof openMasteryV3==='function')openMasteryV3();else studentRoute(returnTo==='conversation'?'speak':'learn')};
+window.essChangeGroup=function(){group=Number($('essGroup').value);pos=0;queue=null;render()};
+window.essNext=function(){const arr=queue||indexes();pos=(pos+1)%arr.length;render()};window.essPrevious=function(){const arr=queue||indexes();pos=(pos+arr.length-1)%arr.length;render()};
+window.essHearWord=()=>hear(data[current()][0]);window.essHearSentence=()=>hear(data[current()][3]);window.essRevealWord=()=>{$('essEnglish').hidden=false};window.essRevealSentence=()=>{$('essSentence').hidden=false;$('essSentenceEnglish').hidden=false};
+window.essRate=function(ok){const i=current(),old=saved[i]||{level:0},level=ok?Math.min(5,old.level+1):0;const days=[0,1,3,7,14,30];saved[i]={level,due:Date.now()+(ok?days[level]*86400000:600000)};try{localStorage.setItem(storage,JSON.stringify(saved))}catch(e){}$('essFeedback').textContent=ok?'Saved. This expression will return for review.':'Saved. Try again in about 10 minutes.'};
+window.essReviewDue=function(){const due=data.map((_,i)=>i).filter(i=>saved[i]&&saved[i].due<=Date.now());if(!due.length){$('essFeedback').textContent='No expressions due yet. You can practice any group.';return}queue=due;pos=0;render()};
+function tile(hub,title,description,context){if(!hub)return;let grid=hub.querySelector('.student-grid');if(!grid)return;let box=document.createElement('div');box.className='student-tile';let h=document.createElement('h3');h.textContent=title;let p=document.createElement('p');p.textContent=description;let b=document.createElement('button');b.textContent='Open Everyday Essentials';b.addEventListener('click',()=>essOpen(context));box.append(h,p,b);grid.append(box)}
+tile($('v2Learn'),'🌞 Everyday Essentials','11 everyday expressions with pictures, listening, short sentences and spaced review.','learn');tile($('v2Speak'),'🌞 Everyday Essentials · Speaking','Use the same expressions in short spoken sentences before revealing them.','conversation');
+const mastery=$('masteryV3');if(mastery){let section=document.createElement('div');section.className='mastery-section';section.innerHTML='<h3>🌞 Everyday Essentials · Spaced Review</h3><p>Recall everyday expressions and schedule the ones you need to practice again.</p>';let b=document.createElement('button');b.textContent='Review Everyday Essentials';b.addEventListener('click',()=>essOpen('mastery'));section.append(b);mastery.append(section)}
+const oldRoute=studentRoute;studentRoute=function(...a){essHide();return oldRoute.apply(this,a)};
+const oldOpen=studentOpen;studentOpen=function(...a){essHide();return oldOpen.apply(this,a)};
+const oldSearch=openA1Search;openA1Search=function(...a){essHide();return oldSearch.apply(this,a)};
+const oldPieces=window.piecesOpen;if(typeof oldPieces==='function')window.piecesOpen=function(...a){essHide();return oldPieces.apply(this,a)};
+const oldBuild=a1SearchBuild;a1SearchBuild=function(){oldBuild();data.forEach((x,i)=>a1SearchAdd('Phrases',x[0],x[0]+' · '+x[3],x[1]+' · '+x[4],'essentials',{i}))};
+const oldSearchOpen=a1SearchOpen;a1SearchOpen=function(hit){if(hit.route==='essentials'){essOpen('learn');const i=hit.meta.i;group=3;$('essGroup').value='3';pos=i;render();return}return oldSearchOpen(hit)};
+a1SearchBuild();
+})();
+</script>
+</body></html>
