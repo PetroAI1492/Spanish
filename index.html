@@ -1796,4 +1796,60 @@ window.demoOpen=()=>{document.querySelectorAll('.v2-hub').forEach(e=>e.classList
 if(typeof groups!=='undefined')groups.push({name:'Este / Esta / Esto — A1 grammar',words:items.map(i=>[i.es,i.en,''])});
 render();window.demoNewQuiz();refreshDue();if(typeof a1SearchBuild==='function')a1SearchBuild();
 })();
+</script><style id="conversation-production-style">
+#productionA1{max-width:850px;margin:15px auto}#productionA1 .prod-card{background:#f7fbff;border:1px solid #cbdfe9;border-radius:15px;padding:18px;margin:15px 0}#productionA1 .prod-prompt{font-size:clamp(1.35rem,4vw,1.9rem);font-weight:750;margin:14px 0}#productionA1 .prod-steps{display:flex;gap:8px;flex-wrap:wrap}#productionA1 button{min-height:44px}#productionA1 [hidden]{display:none!important}#productionA1 .prod-muted{color:#425c68}#productionA1 .prod-response{font-size:1.4rem;font-weight:700;color:#14684a}#productionA1 .prod-feedback{min-height:1.5em}#productionA1 .prod-pills{display:flex;gap:7px;flex-wrap:wrap}#productionA1 .prod-pills span{background:#e6f1f5;border-radius:30px;padding:5px 11px}
+</style><section id="productionA1" class="panel hidden" aria-label="A1 independent conversation practice">
+<div class="student-kicker">SPEAK · A1 · INDEPENDENT PRODUCTION</div><h2>🗣️ Conversation Practice</h2><p>Hear a simple question. <b>Say your own answer out loud before revealing the example.</b> Start with hints if you need them; try again without hints later. No timer, no locked lessons.</p>
+<div class="prod-card"><label for="prodTopic"><b>Conversation topic:</b></label> <select id="prodTopic" onchange="prodChangeTopic()"><option value="introductions">1 · Introductions</option><option value="everyday">2 · Everyday needs</option><option value="directions">3 · Places and directions</option><option value="family">4 · Family and things</option></select><p id="prodCounter" class="prod-muted" aria-live="polite"></p><div class="prod-pills"><span>① Listen</span><span>② Say it</span><span>③ Check</span><span>④ Review</span></div></div>
+<div class="prod-card"><p class="prod-muted">Your conversation partner asks:</p><p id="prodQuestion" class="prod-prompt" lang="es-MX"></p><div class="prod-steps"><button class="primary" onclick="prodHear()">🔊 Hear the question slowly</button><button onclick="prodToggleTranslation()">English meaning</button></div><p id="prodTranslation" class="prod-muted" hidden></p><h3>Your turn</h3><p>Answer out loud using your own words. It's fine to pause and think.</p><div class="prod-steps"><button onclick="prodToggleHint()">Show a small hint</button><button onclick="prodToggleModel()">Reveal an example answer</button></div><p id="prodHint" class="prod-muted" hidden></p><p id="prodModel" class="prod-response" lang="es-MX" hidden></p><p id="prodModelEnglish" class="prod-muted" hidden></p><button id="prodHearAnswer" onclick="prodHearModel()" hidden>🔊 Listen and shadow the example</button></div>
+<div class="prod-card"><h3>How did you do?</h3><p class="prod-muted">Rate whether you could produce an appropriate response <b>before</b> revealing the example. This is self-assessment, not a pronunciation score.</p><div class="prod-steps"><button onclick="prodRate(false)">Not yet · practice sooner</button><button class="primary" onclick="prodRate(true)">I answered independently</button><button onclick="prodNext()">Next question →</button></div><p id="prodFeedback" class="prod-feedback" role="status"></p><p id="prodStats" class="prod-muted"></p><div class="prod-steps"><button onclick="prodDueOnly()">Review questions due</button><button onclick="prodResetSession()">Practice this topic again</button></div></div>
+<div class="actions"><button onclick="studentRoute('speak')">← Back to Speak</button></div><p class="foot">This practice works offline using browser speech synthesis when available. It does not record your voice or automatically assess pronunciation. Progress is stored only in this browser.</p></section><script id="conversation-production-v3-js">
+(function(){'use strict';
+const topics={
+introductions:[
+['¿Cómo te llamas?','What is your name?','Me llamo Ana.','My name is Ana.','Me llamo…'],
+['¿De dónde eres?','Where are you from?','Soy de Virginia.','I am from Virginia.','Soy de…'],
+['¿Cómo estás?','How are you?','Estoy bien, gracias.','I am well, thank you.','Estoy…'],
+['¿Cuántos años tienes?','How old are you?','Tengo treinta años.','I am thirty years old.','Tengo … años.'],
+['¿Hablas español?','Do you speak Spanish?','Hablo un poco de español.','I speak a little Spanish.','Hablo…']],
+everyday:[
+['¿Qué quieres beber?','What do you want to drink?','Quiero agua, por favor.','I want water, please.','Quiero…'],
+['¿Tienes hambre?','Are you hungry?','Sí, tengo hambre.','Yes, I am hungry.','Sí, tengo…'],
+['¿Qué te gusta comer?','What do you like to eat?','Me gusta el arroz.','I like rice.','Me gusta…'],
+['¿Estás cansado?','Are you tired?','Sí, estoy cansado.','Yes, I am tired.','Estoy…'],
+['¿Entiendes?','Do you understand?','No entiendo. Habla despacio, por favor.','I do not understand. Speak slowly, please.','No entiendo…']],
+directions:[
+['¿Dónde está el baño?','Where is the bathroom?','Está a la derecha.','It is on the right.','Está a la…'],
+['¿Está lejos?','Is it far?','No, está cerca.','No, it is near.','Está…'],
+['¿Dónde está la biblioteca?','Where is the library?','Está enfrente del parque.','It is across from the park.','Está enfrente de…'],
+['¿A dónde vas?','Where are you going?','Voy a casa.','I am going home.','Voy a…'],
+['¿Dónde estás?','Where are you?','Estoy aquí.','I am here.','Estoy…']],
+family:[
+['¿Quién es ella?','Who is she?','Esta es mi mamá.','This is my mom.','Esta es mi…'],
+['¿Quién es él?','Who is he?','Este es mi hermano.','This is my brother.','Este es mi…'],
+['¿Tienes un perro?','Do you have a dog?','Sí, tengo un perro.','Yes, I have a dog.','Tengo…'],
+['¿Qué es esto?','What is this?','Esto es un libro.','This is a book.','Esto es…'],
+['¿Es tu casa?','Is it your house?','Sí, esta es mi casa.','Yes, this is my house.','Esta es…']]};
+const $=id=>document.getElementById(id),key='spanishA1_production_v3';let progress={};try{progress=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{};let topic='introductions',position=0,order=[],rated=false,dueMode=false;
+function save(){try{localStorage.setItem(key,JSON.stringify(progress))}catch{}}
+function id(){return topic+':'+order[position]}
+function item(){return topics[topic][order[position]]}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function speak(t){if(!('speechSynthesis' in window)){ $('prodFeedback').textContent='Audio is not supported by this browser. You can read and respond aloud.';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=.76;speechSynthesis.speak(u)}
+function show(){if(!order.length){$('prodCounter').textContent='No questions due yet. Choose Practice this topic again.';$('prodQuestion').textContent='¡Muy bien!';$('prodTranslation').hidden=true;$('prodHint').hidden=true;$('prodModel').hidden=true;$('prodModelEnglish').hidden=true;$('prodHearAnswer').hidden=true;return}const x=item();$('prodCounter').textContent='Question '+(position+1)+' of '+order.length+(dueMode?' · Due review':'');$('prodQuestion').textContent=x[0];$('prodTranslation').textContent=x[1];$('prodHint').textContent='Start with: '+x[4];$('prodModel').textContent=x[2];$('prodModelEnglish').textContent=x[3];for(const v of ['prodTranslation','prodHint','prodModel','prodModelEnglish','prodHearAnswer'])$(v).hidden=true;$('prodFeedback').textContent='';rated=false;stats()}
+function stats(){const all=Object.values(progress);$('prodStats').textContent='Your practice: '+all.reduce((n,x)=>n+(x.tries||0),0)+' responses rated · '+all.filter(x=>x.level>0).length+' question patterns recalled at least once.'}
+function start(due){dueMode=due;topic=$('prodTopic').value;order=shuffle(topics[topic].map((_,i)=>i).filter(i=>!due||(progress[topic+':'+i]&&progress[topic+':'+i].due<=Date.now())));position=0;show()}
+window.prodChangeTopic=()=>start(false);window.prodResetSession=()=>start(false);window.prodDueOnly=()=>start(true);
+window.prodHear=()=>{if(order.length)speak(item()[0])};window.prodHearModel=()=>{if(order.length)speak(item()[2])};
+window.prodToggleTranslation=()=>{if(order.length)$('prodTranslation').hidden=!$('prodTranslation').hidden};window.prodToggleHint=()=>{if(order.length)$('prodHint').hidden=!$('prodHint').hidden};
+window.prodToggleModel=()=>{if(!order.length)return;const hidden=!$('prodModel').hidden;for(const v of ['prodModel','prodModelEnglish','prodHearAnswer'])$(v).hidden=hidden};
+window.prodRate=good=>{if(!order.length||rated)return;rated=true;const k=id(),old=progress[k]||{level:0,tries:0};const level=good?Math.min(5,old.level+1):0;const days=[0,1,3,7,14,30];progress[k]={level,tries:old.tries+1,due:Date.now()+(good?days[level]*86400000:10*60000)};save();$('prodFeedback').textContent=good?'Good! This question will return later.':'Keep practicing. This question will return sooner.';stats()};
+window.prodNext=()=>{if(!order.length)return;if(position<order.length-1){position++;show()}else{$('prodFeedback').textContent='You finished this round. Repeat the topic or review questions due.';}};
+window.openProductionA1=function(){document.querySelectorAll('main > section.panel').forEach(e=>{e.classList.add('hidden');e.classList.remove('student-visible')});$('a1SearchPanel').hidden=true;$('productionA1').classList.remove('hidden');$('productionA1').classList.add('student-visible');document.body.classList.add('student-simple');start(false);window.scrollTo(0,0)};
+const nav=document.querySelector('.v2-nav');if(nav){const b=document.createElement('button');b.innerHTML='<span>🗣️</span>Conversation';b.addEventListener('click',openProductionA1);const speak=nav.querySelector('[data-student="speak"]');if(speak)speak.after(b);else nav.append(b)}
+const speakHub=document.getElementById('speakHub')||document.querySelector('#welcome .student-grid');if(speakHub){const tile=document.createElement('div');tile.className='student-tile';tile.innerHTML='<div class="student-kicker">SPEAK INDEPENDENTLY</div><h3>🗣️ Conversation Practice</h3><p>Hear a question, say your own answer, then reveal an example. Practice again later.</p>';const b=document.createElement('button');b.textContent='Start conversation practice';b.onclick=openProductionA1;tile.append(b);speakHub.append(tile)}
+const previousRoute=studentRoute;studentRoute=function(section){$('productionA1').classList.add('hidden');$('productionA1').classList.remove('student-visible');return previousRoute(section)};
+const previousOpen=studentOpen;studentOpen=function(section){$('productionA1').classList.add('hidden');$('productionA1').classList.remove('student-visible');return previousOpen(section)};
+start(false);
+})();
 </script></body></html>
